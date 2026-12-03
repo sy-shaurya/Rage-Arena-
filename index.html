@@ -1,765 +1,91 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>RAGE ARENA | 3D</title>
-
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#080811;color:white;
- font-family:Arial,sans-serif;overflow-x:hidden;
-}
-header{text-align:center;padding:14px;background:#11111d;border-bottom:2px solid #ff234f}
-h1{margin:0;color:#ff3157;letter-spacing:6px;font-size:clamp(25px,6vw,40px);text-shadow:0 0 18px #ff174b}
-header p{font-size:9px;letter-spacing:4px;color:#aaa;margin:7px 0 0}
-main{max-width:1000px;margin:auto;padding:12px}
-.hud{display:flex;align-items:center;gap:9px;margin-bottom:10px}
-.player{flex:1;min-width:0}
-.player.right{text-align:right}
-.name{font-size:11px;letter-spacing:2px;margin-bottom:5px;font-weight:bold}
-.bar{height:15px;background:#333;border:1px solid #777}
-.health{height:100%;width:100%;background:linear-gradient(90deg,#ff174b,#ff9b46);transition:width .2s}
-.right .health{margin-left:auto;background:linear-gradient(90deg,#168aff,#62dfff)}
-.clock{text-align:center;min-width:55px}
-#timer{font-size:25px;color:#ffe17b;font-weight:bold}
-#round{font-size:9px;color:#aaa}
-#gamebox{position:relative;width:100%;aspect-ratio:16/9;background:#080811;border:2px solid #ff3157;box-shadow:0 0 24px #ff174b55;overflow:hidden}
-canvas{display:block;width:100%;height:100%;touch-action:none}
-#loading{position:absolute;inset:0;display:grid;place-items:center;background:#080811;color:#ff3157;letter-spacing:3px;z-index:2}
-#status{text-align:center;min-height:32px;padding:10px;color:#ffdf80;font-weight:bold;letter-spacing:2px;font-size:12px}
-.controls{display:flex;justify-content:space-between;gap:7px;margin-top:12px}
-.group{display:flex;gap:5px;flex-wrap:wrap}
-button{cursor:pointer}
-.ctrl{height:47px;min-width:40px;padding:4px;background:#202033;color:white;border:1px solid #666;border-radius:7px;font-size:10px;font-weight:bold;touch-action:none}
-.ctrl:active{background:#ff3157}
-.hit{background:#542039;border-color:#ff476b}
-.power{background:#45216c;border-color:#b27aff}
-#start,#restart{display:block;margin:13px auto;padding:12px 24px;background:#c01648;color:white;border:0;border-radius:5px;font-weight:bold;letter-spacing:2px}
-.help{text-align:center;color:#888;font-size:10px;line-height:1.8;margin-top:12px}
-footer{text-align:center;color:#555;font-size:10px;padding:18px}
-.overlay{position:fixed;inset:0;background:radial-gradient(ellipse,#291326,#080811 75%);z-index:5;display:grid;place-items:center;padding:16px}
-.panel{width:min(420px,100%);background:#131321;border:1px solid #ff3157;border-radius:12px;padding:25px;text-align:center;box-shadow:0 0 35px #ff315744}
-.panel h2{color:#ff3157;font-size:32px;letter-spacing:4px;margin:0}
-.panel p{color:#aaa;font-size:10px;letter-spacing:3px}
-.panel label{display:block;text-align:left;color:#aaa;font-size:11px;margin:15px 0 5px}
-select{width:100%;padding:12px;background:#222235;color:white;border:1px solid #555;border-radius:5px}
-#start{width:100%;margin-top:20px}
-.hidden{display:none!important}
-@media(max-width:500px){
- main{padding:6px}
- .ctrl{min-width:32px;height:43px;font-size:9px}
- .group{gap:3px}
- .name{font-size:9px;letter-spacing:1px}
- .clock{min-width:43px}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10090d">
+  <title>RAGE ARENA | Fighting Championship</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-<header>
-<h1>RAGE ARENA</h1>
-<p>THE NEXT GENERATION FIGHTING EXPERIENCE</p>
-</header>
-
-<main>
-<div class="hud">
- <div class="player">
-  <div class="name" id="playerName">SHADOW</div>
-  <div class="bar"><div class="health" id="hp1"></div></div>
- </div>
- <div class="clock">
-  <div id="timer">99</div>
-  <div id="round">ROUND 1</div>
- </div>
- <div class="player right">
-  <div class="name">PHANTOM</div>
-  <div class="bar"><div class="health" id="hp2"></div></div>
- </div>
-</div>
-
-<div id="gamebox">
- <div id="loading">BUILDING THE ARENA...</div>
- <canvas id="game"></canvas>
-</div>
-
-<div id="status">READY TO FIGHT</div>
-
-<div class="controls">
- <div class="group">
-  <button class="ctrl" data-key="left">◀</button>
-  <button class="ctrl" data-key="right">▶</button>
-  <button class="ctrl" data-key="up">UP</button>
-  <button class="ctrl" data-key="down">DOWN</button>
-  <button class="ctrl" data-key="jump">JUMP</button>
- </div>
- <div class="group">
-  <button class="ctrl hit" data-key="punch">PUNCH</button>
-  <button class="ctrl hit" data-key="kick">KICK</button>
-  <button class="ctrl power" data-key="special">POWER</button>
-  <button class="ctrl" data-key="block">BLOCK</button>
- </div>
-</div>
-
-<div class="help">
- KEYBOARD: A/D MOVE · W/S DEPTH · SPACE JUMP<br>
- J PUNCH · K KICK · L POWER · I BLOCK
-</div>
-<button id="restart">NEW MATCH</button>
-</main>
-
-<footer>RAGE ARENA 3D | CREATED BY SHAURYA</footer>
-
-<div class="overlay" id="menu">
- <div class="panel">
-  <h2>RAGE ARENA</h2>
-  <p>WELCOME TO THE UNDERGROUND</p>
-  <label>CHOOSE YOUR FIGHTER</label>
-  <select id="fighter">
-   <option value="SHADOW">SHADOW — CRIMSON WARRIOR</option>
-   <option value="BLAZE">BLAZE — INFERNO WARRIOR</option>
-   <option value="STORM">STORM — ELECTRIC WARRIOR</option>
-  </select>
-  <label>CPU DIFFICULTY</label>
-  <select id="difficulty">
-   <option value="easy">EASY</option>
-   <option value="normal" selected>NORMAL</option>
-   <option value="hard">HARD</option>
-  </select>
-  <button id="start">ENTER THE ARENA</button>
-  <p>ONE ARENA. TWO FIGHTERS. ONE CHAMPION.</p>
- </div>
-</div>
-
-<script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"
- }
-}
-</script>
-
-<script type="module">
-import * as THREE from "three";
-
-const canvas=document.querySelector("#game");
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x080b19);
-scene.fog=new THREE.Fog(0x080b19,13,32);
-
-const camera=new THREE.PerspectiveCamera(43,16/9,.1,100);
-camera.position.set(0,6.3,12);
-camera.lookAt(0,1,0);
-
-const renderer=new THREE.WebGLRenderer({
- canvas,antialias:true,powerPreference:"high-performance"
-});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-
-scene.add(new THREE.HemisphereLight(0xaabaff,0x201020,2));
-
-const sun=new THREE.DirectionalLight(0xffffff,3);
-sun.position.set(-4,9,7);
-sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
-scene.add(sun);
-
-const redLight=new THREE.PointLight(0xff174b,35,15);
-redLight.position.set(-4,4,0);
-scene.add(redLight);
-
-const blueLight=new THREE.PointLight(0x168aff,35,15);
-blueLight.position.set(4,4,0);
-scene.add(blueLight);
-
-function material(color,metal=.1,rough=.5){
- return new THREE.MeshStandardMaterial({
-  color,metalness:metal,roughness:rough
- });
-}
-
-function addBox(parent,w,h,d,mat,x,y,z){
- const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
- parent.add(mesh);
- return mesh;
-}
-
-function addSphere(parent,r,mat,x,y,z){
- const mesh=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat);
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- parent.add(mesh);
- return mesh;
-}
-
-// ARENA FLOOR
-const floor=new THREE.Mesh(
- new THREE.PlaneGeometry(30,22),
- material(0x171b2b,.45,.7)
-);
-floor.rotation.x=-Math.PI/2;
-floor.position.y=-.1;
-floor.receiveShadow=true;
-scene.add(floor);
-
-// Neon ring
-function neonLine(points,color,r=.035){
- const curve=new THREE.CatmullRomCurve3(
-  points.map(p=>new THREE.Vector3(...p))
- );
- const mesh=new THREE.Mesh(
-  new THREE.TubeGeometry(curve,80,r,6,false),
-  new THREE.MeshBasicMaterial({color})
- );
- scene.add(mesh);
-}
-neonLine([
- [-5,.02,-3],[5,.02,-3],[5,.02,3],[-5,.02,3],[-5,.02,-3]
-],0xff174b);
-
-for(let x=-10;x<=10;x+=2){
- addBox(scene,.012,.012,17,material(0x343c5d),x,-.08,0);
-}
-for(let z=-8;z<=8;z+=2){
- addBox(scene,20,.012,.012,material(0x343c5d),0,-.08,z);
-}
-
-// Background buildings
-for(let i=0;i<19;i++){
- const x=-17+i*1.9;
- const h=3+Math.random()*5;
- addBox(scene,1.5,h,1.5,
-  material(i%2?0x14182c:0x24172b,.4,.8),
-  x,h/2,-8
- );
- for(let j=0;j<4;j++){
-  const windowMesh=new THREE.Mesh(
-   new THREE.BoxGeometry(.12,.22,.025),
-   new THREE.MeshBasicMaterial({
-    color:Math.random()>.5?0xff3157:0x348cff
-   })
-  );
-  windowMesh.position.set(x-.35+(j%2)*.7,.8+Math.floor(j/2)*1.3,-7.22);
-  scene.add(windowMesh);
- }
-}
-
-// PILLARS
-for(const x of [-6,6]){
- addBox(scene,.35,4,.35,
-  material(x<0?0x9e1741:0x164e9e,.7,.3),
-  x,2,-2
- );
-}
-
-// ORIGINAL 3D FIGHTER BUILDER
-function makeFighter(name,color){
- const root=new THREE.Group();
- scene.add(root);
-
- const suit=material(color,.55,.35);
- const dark=material(0x171724,.45,.5);
- const skin=material(0xc99078,.1,.7);
- const trim=material(0xffc36c,.65,.3);
-
- function capsule(parent,r,length,mat,x,y,z){
-  const mesh=new THREE.Mesh(
-   new THREE.CapsuleGeometry(r,length,4,10),mat
-  );
-  mesh.position.set(x,y,z);
-  mesh.castShadow=true;
-  parent.add(mesh);
-  return mesh;
- }
-
- // Body
- addBox(root,.7,.8,.38,suit,0,1.55,0);
- addBox(root,.73,.12,.41,trim,0,1.8,0);
- addBox(root,.58,.3,.34,dark,0,1.05,0);
-
- // Neck and head
- capsule(root,.12,.12,skin,0,2.05,0);
- addSphere(root,.25,skin,0,2.35,0);
- addSphere(root,.26,suit,0,2.51,-.035);
-
- // Face visor
- addBox(root,.32,.07,.035,dark,0,2.36,.225);
- addBox(root,.12,.025,.025,trim,0,2.36,.25);
-
- // Arms
- const arms=[];
- for(const side of [-1,1]){
-  addSphere(root,.18,suit,side*.43,1.85,0);
-
-  const arm=new THREE.Group();
-  arm.position.set(side*.48,1.72,0);
-  root.add(arm);
-
-  capsule(arm,.115,.35,skin,0,-.25,0);
-  addSphere(arm,.14,suit,0,-.48,.02);
-  capsule(arm,.105,.27,skin,0,-.64,.02);
-  addSphere(arm,.13,dark,0,-.82,.05);
-  arms.push(arm);
- }
-
- // Legs
- const legs=[];
- for(const side of [-1,1]){
-  const leg=new THREE.Group();
-  leg.position.set(side*.2,.98,0);
-  root.add(leg);
-  capsule(leg,.15,.38,dark,0,-.24,0);
-  capsule(leg,.12,.35,dark,0,-.66,0);
-  addBox(leg,.29,.15,.4,suit,0,-.88,.1);
-  legs.push(leg);
- }
-
- // Back armor
- addBox(root,.62,.85,.09,dark,0,1.52,-.24);
-
- // Shadow
- const shadow=new THREE.Mesh(
-  new THREE.CircleGeometry(.6,24),
-  new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.4})
- );
- shadow.rotation.x=-Math.PI/2;
- shadow.position.y=-.085;
- root.add(shadow);
-
- return {
-  root,arms,legs,name,color,
-  hp:100,energy:100,
-  action:"idle",actionTime:0,
-  cooldown:0,hitDone:false,
-  blocking:false,stun:0,
-  grounded:true,vy:0,
-  flash:0
- };
-}
-
-let player,enemy;
-const keys={},pressed={};
-let active=false,finished=false;
-let difficulty="normal";
-let time=99;
-let particles=[];
-let combo=0,comboTime=0;
-let shake=0;
-
-function resetFighter(f,x,z){
- f.root.position.set(x,0,z);
- f.hp=100;f.energy=100;
- f.action="idle";f.actionTime=0;
- f.cooldown=0;f.hitDone=false;
- f.blocking=false;f.stun=0;
- f.grounded=true;f.vy=0;f.flash=0;
- f.arms.forEach(a=>a.rotation.set(0,0,0));
- f.legs.forEach(l=>l.rotation.set(0,0,0));
-}
-
-function setup(){
- if(player)scene.remove(player.root);
- if(enemy)scene.remove(enemy.root);
-
- const choice=document.querySelector("#fighter").value;
- const colors={SHADOW:0xe51c4b,BLAZE:0xff7c22,STORM:0x21c8e9};
-
- player=makeFighter(choice,colors[choice]);
- enemy=makeFighter("PHANTOM",0x237dff);
-
- player.root.position.set(-2,0,0);
- enemy.root.position.set(2,0,0);
- player.root.rotation.y=Math.PI/2;
- enemy.root.rotation.y=-Math.PI/2;
-
- document.querySelector("#playerName").textContent=choice;
-}
-
-function status(text){
- document.querySelector("#status").textContent=text;
-}
-
-function startGame(){
- setup();
- difficulty=document.querySelector("#difficulty").value;
- time=99;combo=0;comboTime=0;
- finished=false;active=true;
- resetFighter(player,-2,0);
- resetFighter(enemy,2,0);
- document.querySelector("#menu").classList.add("hidden");
- status("ROUND 1 — FIGHT!");
-}
-
-document.querySelector("#start").onclick=startGame;
-document.querySelector("#restart").onclick=()=>{
- active=false;
- document.querySelector("#menu").classList.remove("hidden");
-};
-
-// EFFECTS
-function burst(position,color,count=15){
- for(let i=0;i<count;i++){
-  const mesh=new THREE.Mesh(
-   new THREE.SphereGeometry(.04,6,6),
-   new THREE.MeshBasicMaterial({color})
-  );
-  mesh.position.copy(position);
-  scene.add(mesh);
-  particles.push({
-   mesh,life:.5+Math.random()*.4,
-   velocity:new THREE.Vector3(
-    (Math.random()-.5)*5,
-    Math.random()*5,
-    (Math.random()-.5)*5
-   )
-  });
- }
-}
-
-function updateParticles(dt){
- particles=particles.filter(p=>{
-  p.life-=dt;
-  p.mesh.position.addScaledVector(p.velocity,dt);
-  p.velocity.y-=7*dt;
-  if(p.life<=0){
-   scene.remove(p.mesh);
-   p.mesh.geometry.dispose();
-   p.mesh.material.dispose();
-   return false;
-  }
-  return true;
- });
-}
-
-// GAME ACTIONS
-function attack(f,type){
- if(!active||finished||f.action!=="idle"||f.cooldown>0||f.stun>0)return;
-
- if(type==="special"&&f.energy<35){
-  status("NOT ENOUGH ENERGY!");
-  return;
- }
-
- f.action=type;
- f.actionTime=0;
- f.hitDone=false;
- f.cooldown=type==="special"?1.1:.38;
- f.blocking=false;
-
- if(type==="special"){
-  f.energy-=35;
-  burst(f.root.position.clone().add(new THREE.Vector3(0,1.5,0)),f.color,22);
- }
-}
-
-function jump(f){
- if(!f.grounded||!active||finished)return;
- f.vy=7;
- f.grounded=false;
-}
-
-function damage(attacker,target,type){
- const dx=target.root.position.x-attacker.root.position.x;
- const dz=target.root.position.z-attacker.root.position.z;
- const distance=Math.hypot(dx,dz);
-
- const range=type==="special"?3:type==="kick"?2:1.65;
- if(distance>range||Math.abs(dz)>1.35)return;
-
- let amount=type==="special"?22:type==="kick"?13:8;
- if(target.blocking)amount*=.2;
-
- target.hp=Math.max(0,target.hp-amount);
- target.flash=.13;
-
- if(!target.blocking){
-  target.stun=.2;
-  target.root.position.x+=Math.sign(dx)*.2;
- }
-
- const pos=target.root.position.clone();
- pos.y+=1.4;
- burst(pos,type==="special"?attacker.color:0xffffff,
-  type==="special"?28:12);
-
- shake=type==="special"?.18:.07;
-
- if(attacker===player){
-  combo++;
-  comboTime=1.4;
-  status(combo>1?combo+" HIT COMBO!":"NICE HIT!");
- }
-}
-
-function animateFighter(f,op,dt){
- f.cooldown=Math.max(0,f.cooldown-dt);
- f.stun=Math.max(0,f.stun-dt);
- f.energy=Math.min(100,f.energy+9*dt);
- f.flash=Math.max(0,f.flash-dt);
-
- // Reset pose
- f.arms.forEach(a=>a.rotation.set(0,0,0));
- f.legs.forEach(l=>l.rotation.set(0,0,0));
-
- if(!f.grounded){
-  f.root.position.y+=f.vy*dt;
-  f.vy-=18*dt;
-  if(f.root.position.y<=0){
-   f.root.position.y=0;
-   f.vy=0;
-   f.grounded=true;
-  }
- }
-
- if(f.blocking){
-  f.arms[0].rotation.x=-1.1;
-  f.arms[1].rotation.x=-1.1;
- }
-
- if(["punch","kick","special"].includes(f.action)){
-  f.actionTime+=dt;
-  const duration=f.action==="special"?.72:
-   f.action==="kick"?.58:.42;
-  const progress=Math.min(1,f.actionTime/duration);
-  const swing=Math.sin(progress*Math.PI);
-
-  if(f.action==="punch"){
-   f.arms[0].rotation.x=-1.9*swing;
-  }else if(f.action==="kick"){
-   f.legs[0].rotation.x=-1.7*swing;
-  }else{
-   f.arms[0].rotation.x=-1.8*swing;
-   f.arms[1].rotation.x=-1.8*swing;
-  }
-
-  const impact=f.action==="special"?.3:
-   f.action==="kick"?.23:.15;
-
-  if(!f.hitDone&&f.actionTime>=impact){
-   f.hitDone=true;
-   damage(f,op,f.action);
-  }
-
-  if(f.actionTime>=duration){
-   f.action="idle";
-   f.actionTime=0;
-  }
- }
-
- // Hit flash
- f.root.traverse(obj=>{
-  if(obj.isMesh&&obj.material&&obj.material.emissive){
-   obj.material.emissive.setHex(f.flash>0?0x555555:0x000000);
-  }
- });
-
- // Idle movement
- if(f.action==="idle"){
-  f.root.position.y=Math.max(0,f.root.position.y);
- }
-}
-
-// PLAYER
-function playerUpdate(dt){
- if(!active||finished)return;
-
- player.blocking=!!keys.block&&player.action==="idle";
-
- if(player.action==="idle"||!player.grounded){
-  const speed=player.blocking?0:4;
-  player.root.position.x+=
-   ((keys.right?1:0)-(keys.left?1:0))*speed*dt;
-  player.root.position.z+=
-   ((keys.down?1:0)-(keys.up?1:0))*speed*.75*dt;
- }
-
- player.root.position.x=THREE.MathUtils.clamp(player.root.position.x,-4.5,4.5);
- player.root.position.z=THREE.MathUtils.clamp(player.root.position.z,-2.4,2.4);
-
- if(keys.jump&&player.grounded)jump(player);
- if(pressed.punch)attack(player,"punch");
- if(pressed.kick)attack(player,"kick");
- if(pressed.special)attack(player,"special");
-}
-
-// CPU
-let aiTimer=0;
-
-function cpuUpdate(dt){
- if(!active||finished||enemy.stun>0)return;
- aiTimer-=dt;
-
- if(enemy.action!=="idle")return;
-
- const dx=player.root.position.x-enemy.root.position.x;
- const dz=player.root.position.z-enemy.root.position.z;
- const distance=Math.abs(dx);
-
- if(distance>1.35){
-  const speed=difficulty==="hard"?3.6:2.5;
-  enemy.root.position.x+=Math.sign(dx)*speed*dt;
-  enemy.root.position.z+=Math.sign(dz)*1.4*dt;
- }else if(aiTimer<=0){
-  aiTimer=difficulty==="easy"?1.2:
-   difficulty==="hard"?.45:.7;
-
-  if(difficulty!=="easy"&&Math.random()<.2){
-   enemy.blocking=true;
-  }else{
-   enemy.blocking=false;
-   const r=Math.random();
-   attack(enemy,r<.5?"punch":r<.8?"kick":"special");
-  }
- }
-}
-
-function finish(){
- if(finished)return;
- finished=true;
- const p=player.hp,e=enemy.hp;
- status(p>e?"YOU WIN — CHAMPION!":p<e?"PHANTOM WINS!":"DRAW!");
- setTimeout(()=>{
-  active=false;
-  document.querySelector("#menu").classList.remove("hidden");
- },1800);
-}
-
-function updateHUD(){
- document.querySelector("#hp1").style.width=player.hp+"%";
- document.querySelector("#hp2").style.width=enemy.hp+"%";
- document.querySelector("#timer").textContent=Math.ceil(time);
-}
-
-function update(dt){
- updateParticles(dt);
- if(!active||finished)return;
-
- time-=dt;
- if(time<=0){
-  time=0;
-  finish();
-  return;
- }
-
- if(comboTime>0){
-  comboTime-=dt;
-  if(comboTime<=0)combo=0;
- }
-
- playerUpdate(dt);
- cpuUpdate(dt);
-
- animateFighter(player,enemy,dt);
- animateFighter(enemy,player,dt);
-
- const dx=enemy.root.position.x-player.root.position.x;
- const dz=enemy.root.position.z-player.root.position.z;
-
- if(Math.abs(dx)<.7&&Math.abs(dz)<.45){
-  player.root.position.x-=Math.sign(dx)*.01;
-  enemy.root.position.x+=Math.sign(dx)*.01;
- }
-
- if(player.hp<=0||enemy.hp<=0)finish();
- updateHUD();
-}
-
-// KEYBOARD
-const keyMap={
- a:"left",d:"right",w:"up",s:"down",
- " ":"jump",j:"punch",k:"kick",l:"special",i:"block"
-};
-
-document.addEventListener("keydown",e=>{
- const k=keyMap[e.key.toLowerCase()];
- if(k){
-  e.preventDefault();
-  if(!keys[k])pressed[k]=true;
-  keys[k]=true;
- }
-});
-
-document.addEventListener("keyup",e=>{
- const k=keyMap[e.key.toLowerCase()];
- if(k)keys[k]=false;
-});
-
-// MOBILE BUTTONS
-document.querySelectorAll("[data-key]").forEach(button=>{
- const k=button.dataset.key;
-
- button.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  if(!keys[k])pressed[k]=true;
-  keys[k]=true;
- });
-
- const release=e=>{
-  e.preventDefault();
-  keys[k]=false;
- };
-
- button.addEventListener("pointerup",release);
- button.addEventListener("pointercancel",release);
- button.addEventListener("pointerleave",release);
-});
-
-// RESIZE
-function resize(){
- const w=canvas.clientWidth,h=canvas.clientHeight;
- if(!w||!h)return;
- renderer.setSize(w,h,false);
- camera.aspect=w/h;
- camera.updateProjectionMatrix();
-}
-new ResizeObserver(resize).observe(canvas);
-resize();
-
-// MAIN LOOP
-let previous=0;
-
-function loop(now){
- requestAnimationFrame(loop);
- const dt=Math.min((now-previous)/1000||0,.033);
- previous=now;
-
- update(dt);
-
- if(shake>0){
-  camera.position.x=(Math.random()-.5)*shake;
-  shake=Math.max(0,shake-dt);
- }else{
-  camera.position.x=0;
- }
-
- if(player&&enemy&&active){
-  const middle=(player.root.position.x+enemy.root.position.x)/2;
-  camera.lookAt(middle*.12,1.2,0);
- }else{
-  camera.lookAt(0,1.2,0);
- }
-
- renderer.render(scene,camera);
-
- for(const k in pressed)pressed[k]=false;
-}
-
-document.querySelector("#loading").style.display="none";
-requestAnimationFrame(loop);
-
-</script>
+  <div class="game-shell">
+    <header class="topbar">
+      <div class="logo">RAGE<span>ARENA</span></div>
+      <div class="subtitle">THE ULTIMATE FIGHTING CHAMPIONSHIP</div>
+      <div class="round-label" id="roundLabel">ROUND 1</div>
+    </header>
+
+    <main>
+      <section class="arena">
+        <div class="fighter-info left-info">
+          <div class="fighter-name">SHADOW</div>
+          <div class="health-track">
+            <div id="playerHealth" class="health-fill player-fill"></div>
+          </div>
+          <div class="fighter-caption">PLAYER 1</div>
+        </div>
+
+        <div class="timer" id="timer">99</div>
+
+        <div class="fighter-info right-info">
+          <div class="fighter-name">REAPER</div>
+          <div class="health-track">
+            <div id="enemyHealth" class="health-fill enemy-fill"></div>
+          </div>
+          <div class="fighter-caption">CPU OPPONENT</div>
+        </div>
+
+        <canvas id="gameCanvas" width="960" height="540">
+          Your browser does not support canvas.
+        </canvas>
+
+        <div class="arena-overlay" id="overlay">
+          <div class="overlay-content">
+            <div class="eyebrow">WELCOME TO THE ARENA</div>
+            <h1>RAGE <span>ARENA</span></h1>
+            <p>ONLY THE STRONGEST SURVIVE.</p>
+            <button id="startBtn">ENTER THE ARENA</button>
+          </div>
+        </div>
+
+        <div class="fight-message" id="fightMessage"></div>
+      </section>
+
+      <section class="bottom-panel">
+        <div class="controls-info">
+          <div class="control-title">PLAYER CONTROLS</div>
+          <span><kbd>A</kbd><kbd>D</kbd> MOVE</span>
+          <span><kbd>J</kbd> PUNCH</span>
+          <span><kbd>K</kbd> KICK</span>
+          <span><kbd>L</kbd> SPECIAL</span>
+          <span><kbd>S</kbd> BLOCK</span>
+        </div>
+        <div class="game-status" id="status">
+          PRESS ENTER TO FIGHT
+        </div>
+      </section>
+
+      <section class="mobile-controls">
+        <div class="mobile-movement">
+          <button data-action="left">◀</button>
+          <button data-action="right">▶</button>
+          <button data-action="block">🛡</button>
+        </div>
+        <div class="mobile-attacks">
+          <button data-action="punch">P</button>
+          <button data-action="kick">K</button>
+          <button data-action="special">RAGE</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      RAGE ARENA © 2026 — FIGHT WITH HONOUR. RULE WITH POWER.
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
 </body>
- </html>
+</html>
 
-  
